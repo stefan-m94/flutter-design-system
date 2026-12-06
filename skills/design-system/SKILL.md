@@ -1,5 +1,4 @@
 ---
-name: design-system
 description: Set up or change a design system in a Flutter app. Design tokens in JSON are the source of truth, an HTML page and pictures show the look for review in a pull request, and Dart theme code is generated from the tokens. Use when the user wants a design system, design tokens, a consistent look, theme or branding for a Flutter app, or wants to try a new look (v2) in a project that has design/themes.
 ---
 

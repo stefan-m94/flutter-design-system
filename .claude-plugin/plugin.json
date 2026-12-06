@@ -1,6 +1,6 @@
 {
   "name": "flutter-design-system",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Set up a design system in a Flutter app: design tokens in JSON, a preview page with pictures for review, and generated Dart theme code.",
   "author": { "name": "stefan-m94" },
   "keywords": ["flutter", "design-system", "design-tokens", "theme"]
