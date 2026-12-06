@@ -1,0 +1,13 @@
+{
+  "activeTheme": null,
+  "dartTokenFolder": "__TOKEN_FOLDER__",
+  "systemFonts": [],
+  "contrast": [
+    { "color": "text", "on": ["background", "surface", "surfaceRaised"], "minimum": 4.5 },
+    { "color": "textMuted", "on": ["background", "surface", "surfaceRaised"], "minimum": 4.5 },
+    { "color": "accentText", "on": ["background", "surface", "surfaceRaised"], "minimum": 4.5 },
+    { "color": "danger", "on": ["background", "surface", "surfaceRaised"], "minimum": 4.5 },
+    { "color": "onAccent", "on": ["accent"], "minimum": 4.5 },
+    { "color": "borderControl", "on": ["background", "surface"], "minimum": 3 }
+  ]
+}

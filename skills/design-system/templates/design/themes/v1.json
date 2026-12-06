@@ -1,0 +1,47 @@
+{
+  "name": "Starter",
+  "description": "Plain grey and blue. Replace the name, this text, the palette and the fonts with the look of this app.",
+  "palette": {
+    "neutral": { "0": "#FFFFFF", "50": "#F5F5F5", "100": "#E8E8E8", "200": "#D4D4D4", "300": "#B0B0B0", "400": "#8A8A8A", "500": "#6E6E6E", "600": "#555555", "700": "#3D3D3D", "800": "#2E2E2E", "850": "#232323", "900": "#171717" },
+    "blue": { "300": "#8AB8FF", "700": "#1D4FA3" },
+    "red": { "300": "#FF9489", "700": "#B3261E" },
+    "overlay": { "500": "#17171780", "700": "#000000A6" }
+  },
+  "color": {
+    "background": { "dark": "neutral.900", "light": "neutral.50", "use": "Screen background" },
+    "surface": { "dark": "neutral.850", "light": "neutral.0", "use": "Rows, cards, text fields" },
+    "surfaceRaised": { "dark": "neutral.800", "light": "neutral.100", "use": "Dialogs and disabled buttons" },
+    "border": { "dark": "neutral.700", "light": "neutral.200", "use": "Dividers and decorative edges" },
+    "borderControl": { "dark": "neutral.400", "light": "neutral.500", "use": "Edges of text fields, chips and outlined buttons" },
+    "text": { "dark": "neutral.50", "light": "neutral.900", "use": "Main text" },
+    "textMuted": { "dark": "neutral.300", "light": "neutral.600", "use": "Secondary text" },
+    "accent": { "dark": "blue.300", "light": "blue.700", "use": "Primary button and selected state, as a fill only" },
+    "onAccent": { "dark": "neutral.900", "light": "neutral.0", "use": "Text and icons on accent" },
+    "accentText": { "dark": "blue.300", "light": "blue.700", "use": "Links and text buttons" },
+    "danger": { "dark": "red.300", "light": "red.700", "use": "Delete, discard and field errors" },
+    "scrim": { "dark": "overlay.700", "light": "overlay.500", "use": "Behind dialogs and sheets" }
+  },
+  "font": {
+    "body": "Inter",
+    "number": "Inter"
+  },
+  "type": {
+    "title": { "font": "body", "size": 26, "lineHeight": 32, "weight": 600, "use": "Screen titles" },
+    "heading": { "font": "body", "size": 18, "lineHeight": 24, "weight": 600, "use": "Section headers and dialog titles" },
+    "body": { "font": "body", "size": 16, "lineHeight": 24, "weight": 400, "use": "Text and field values" },
+    "bodyStrong": { "font": "body", "size": 16, "lineHeight": 24, "weight": 600, "use": "Names in rows" },
+    "button": { "font": "body", "size": 17, "lineHeight": 24, "weight": 600, "use": "Buttons" },
+    "label": { "font": "body", "size": 14, "lineHeight": 20, "weight": 500, "use": "Field labels, chips and row details" },
+    "number": { "font": "number", "size": 28, "lineHeight": 32, "weight": 600, "use": "Numbers in rows" },
+    "numberLarge": { "font": "number", "size": 32, "lineHeight": 40, "weight": 600, "use": "The most important number on a screen" }
+  },
+  "space": { "xs": 4, "s": 8, "sm": 12, "m": 16, "l": 24, "xl": 32 },
+  "radius": { "s": 8, "m": 12, "l": 20 },
+  "size": {
+    "minTapTarget": 48,
+    "primaryButtonHeight": 56,
+    "icon": 24,
+    "navigationBarHeight": 72,
+    "maxContentWidth": 600
+  }
+}

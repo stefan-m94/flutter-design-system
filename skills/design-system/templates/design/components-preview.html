@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Components preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons&display=block">
+
+<!-- Filled from design/themes/*.json by tool/build_design.dart. Edit the JSON files, not this block. -->
+<script id="themes" type="application/json">
+</script>
+
+<style>
+  /* Every look-related value below is a token from the theme, set as a variable on .pane.
+     Fixed sizes are only used for the sheet itself: the phone frames, grids and toolbar. */
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #101215; }
+  button, input { font: inherit; color: inherit; }
+  button { border: 0; background: none; padding: 0; cursor: pointer; }
+  p, h1, h2, h3 { margin: 0; }
+  :focus-visible { outline: 2px solid var(--color-accentText); outline-offset: 2px; }
+
+  /* Toolbar, hidden in the pictures. */
+  .toolbar {
+    position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 12px 24px;
+    padding: 12px 24px; background: #101215; color: #f1f3f5; font: 500 14px/20px system-ui, sans-serif;
+  }
+  .toolbar label { display: flex; align-items: center; gap: 8px; }
+  .toolbar select { font: inherit; padding: 6px 8px; }
+  .capture .toolbar { display: none; }
+
+  /* Sheet layout. */
+  #panes { display: flex; }
+  .pane {
+    flex: 1 0 auto; width: 1280px; max-width: 100%; padding: 56px 60px; display: grid; gap: 64px; align-content: start;
+    background: var(--color-background); color: var(--color-text); font: var(--type-body);
+  }
+  #panes:has(.pane + .pane) { overflow-x: auto; }
+  #panes:has(.pane + .pane) .pane { width: 900px; max-width: none; }
+  /* The window is a little narrower while the picture height is measured. */
+  .capture .pane { max-width: none; }
+  .sheet-header { display: grid; gap: var(--space-s); max-width: 640px; }
+  .sheet-section { display: grid; gap: var(--space-l); min-width: 0; }
+  .phones { display: grid; grid-template-columns: repeat(auto-fill, 360px); gap: 40px; }
+  .phone-caption { font: var(--type-label); color: var(--color-textMuted); margin-bottom: var(--space-s); }
+  .phone {
+    position: relative; width: 360px; height: 760px; overflow: hidden; display: flex; flex-direction: column;
+    background: var(--color-background); border: 1px solid var(--color-borderControl); border-radius: 28px;
+  }
+  .samples { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 40px; }
+  .sample { display: grid; gap: var(--space-sm); align-content: start; min-width: 0; }
+  .sample > h3 { font: var(--type-label); color: var(--color-textMuted); }
+  .muted { color: var(--color-textMuted); }
+  .heading { font: var(--type-heading); }
+  .title { font: var(--type-title); }
+
+  /* Icons. */
+  .icon {
+    font-family: "Material Icons"; font-weight: 400; font-style: normal; font-size: var(--size-icon); line-height: 1;
+    width: var(--size-icon); height: var(--size-icon); overflow: hidden; flex: none; white-space: nowrap;
+    font-feature-settings: "liga"; text-transform: none; letter-spacing: normal;
+  }
+
+  /* App bar, scroll area, pinned action, navigation bar. */
+  .app-bar { flex: none; min-height: calc(var(--size-minTapTarget) + var(--space-l)); display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-m) var(--space-m) var(--space-s); }
+  .app-bar .title { flex: 1; min-width: 0; }
+  .app-bar .icon-button:first-child { margin-left: calc(-1 * var(--space-sm)); }
+  .icon-button { width: var(--size-minTapTarget); height: var(--size-minTapTarget); display: grid; place-items: center; border-radius: var(--radius-m); }
+  .content { flex: 1; min-height: 0; overflow: hidden; padding: var(--space-s) var(--space-m) var(--space-m); display: flex; flex-direction: column; gap: var(--space-m); }
+  .content > * { flex: none; }
+  .bottom-action { padding: var(--space-sm) var(--space-m) var(--space-m); display: grid; gap: var(--space-s); border-top: 1px solid var(--color-border); }
+  .navigation-bar { height: var(--size-navigationBarHeight); display: grid; grid-template-columns: 1fr 1fr; background: var(--color-surface); border-top: 1px solid var(--color-border); flex: none; }
+  .navigation-bar button { display: grid; justify-items: center; align-content: center; gap: var(--space-xs); font: var(--type-label); color: var(--color-textMuted); }
+  .navigation-bar [aria-current] { color: var(--color-text); }
+  .navigation-bar .icon { width: 56px; height: 28px; line-height: 28px; text-align: center; border-radius: var(--radius-l); }
+  .navigation-bar [aria-current] .icon { background: var(--color-accent); color: var(--color-onAccent); }
+
+  /* Buttons. */
+  .button {
+    min-height: var(--size-minTapTarget); padding: 0 var(--space-m); border-radius: var(--radius-m); font: var(--type-button);
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-s); white-space: nowrap;
+  }
+  .button.primary { min-height: var(--size-primaryButtonHeight); background: var(--color-accent); color: var(--color-onAccent); }
+  .button.outlined { border: 1px solid var(--color-borderControl); }
+  .button.text { color: var(--color-accentText); }
+  .button.danger { color: var(--color-danger); }
+  .button:disabled { background: var(--color-surfaceRaised); color: var(--color-textMuted); cursor: default; }
+  .button-row { display: flex; flex-wrap: wrap; gap: var(--space-s); }
+  .button-row.fill > * { flex: 1; }
+
+  /* Rows. Lists share one surface with dividers. */
+  .list { background: var(--color-surface); border-radius: var(--radius-m); overflow: hidden; }
+  .row { width: 100%; min-height: 64px; display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-m); text-align: left; }
+  .row + .row { border-top: 1px solid var(--color-border); }
+  .row-text { flex: 1; min-width: 0; display: grid; }
+  .row-name { font: var(--type-bodyStrong); }
+  .row-detail { font: var(--type-label); color: var(--color-textMuted); }
+  .row-value { font: var(--type-number); white-space: nowrap; text-align: right; }
+  .group { display: grid; gap: var(--space-s); }
+
+  /* Card. */
+  .card { background: var(--color-surface); border-radius: var(--radius-m); padding: var(--space-m); display: grid; gap: var(--space-sm); }
+
+  /* Chips. The tap target is taller than the visible chip. */
+  .chips { display: flex; flex-wrap: wrap; column-gap: var(--space-s); }
+  .chip { min-height: var(--size-minTapTarget); display: inline-flex; align-items: center; }
+  .chip > span { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 36px; padding: 0 var(--space-sm); border: 1px solid var(--color-borderControl); border-radius: var(--radius-s); font: var(--type-label); }
+  .chip[aria-pressed="true"] > span { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-onAccent); }
+  .chip[aria-pressed="true"] > span::before { content: "check"; font: 400 18px/1 "Material Icons"; font-feature-settings: "liga"; }
+  .chip-field > span { font: var(--type-label); color: var(--color-textMuted); }
+
+  /* Text field. */
+  .field { display: grid; gap: var(--space-xs); }
+  .field > span { font: var(--type-label); color: var(--color-textMuted); }
+  .field input { width: 100%; height: var(--size-primaryButtonHeight); padding: 0 var(--space-m); background: var(--color-surface); border: 1px solid var(--color-borderControl); border-radius: var(--radius-m); font: var(--type-body); }
+  .field input::placeholder { color: var(--color-textMuted); opacity: 1; }
+  .field.focused input { border: 2px solid var(--color-accentText); }
+  .field.error input { border: 2px solid var(--color-danger); }
+  .field.error .field-message { color: var(--color-danger); }
+
+  /* Dialog. */
+  .scrim { position: absolute; inset: 0; background: var(--color-scrim); display: grid; place-items: center; padding: var(--space-l); }
+  .dialog { width: 100%; background: var(--color-surfaceRaised); border-radius: var(--radius-l); padding: var(--space-l); display: grid; gap: var(--space-m); }
+  .dialog .button-row { justify-content: flex-end; }
+
+  /* Empty state. */
+  .empty { display: grid; justify-items: start; gap: var(--space-s); }
+  .empty .button { margin-top: var(--space-s); }
+
+  /* Foundations. */
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-m) var(--space-l); }
+  .swatch { display: grid; grid-template-columns: 56px 1fr; gap: var(--space-sm); align-items: start; font: var(--type-label); }
+  .swatch-color { height: 56px; border-radius: var(--radius-s); border: 1px solid var(--color-borderControl); }
+  .swatch strong, .type-sample strong, .scale strong { font: var(--type-bodyStrong); }
+  .palette-row { display: flex; gap: var(--space-s); font: var(--type-label); }
+  .palette-row > * { flex: none; width: 78px; }
+  .palette-row strong { font: var(--type-bodyStrong); width: 90px; }
+  .type-sample { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: var(--space-m); align-items: baseline; padding: var(--space-sm) 0; border-top: 1px solid var(--color-border); }
+  .type-sample small { display: block; font: var(--type-label); color: var(--color-textMuted); }
+  .scale { display: grid; grid-template-columns: 170px 40px 1fr; gap: var(--space-sm); align-items: center; }
+  .space-bar { height: 16px; background: var(--color-textMuted); }
+  .radius-box { width: 72px; height: 48px; background: var(--color-surfaceRaised); border: 1px solid var(--color-borderControl); }
+  @media (max-width: 480px) { .pane { padding: 24px 0; } .pane > * { padding-inline: 16px; } .phones { padding: 0; grid-template-columns: 100%; } .phone { width: 100%; } }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <label>Theme <select id="theme"></select></label>
+  <label>Mode <select id="mode"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+  <label>Compare with <select id="compare"><option value="">Nothing</option></select></label>
+</div>
+<main id="panes"></main>
+
+<template id="sheet">
+  <header class="sheet-header">
+    <h1 class="title" data-fill="name"></h1>
+    <p class="muted" data-fill="description"></p>
+  </header>
+
+  <section class="sheet-section">
+    <h2 class="title">Screens</h2>
+    <div class="phones">
+      <!-- EXAMPLE SCREENS. Replace these two with the 4 to 6 most important screens of this app, with realistic content. -->
+
+      <div>
+        <p class="phone-caption">Example list</p>
+        <div class="phone">
+          <div class="app-bar"><h3 class="title">Items</h3><button class="button text"><i class="icon">add</i>New</button></div>
+          <div class="content">
+            <div class="card">
+              <div class="row-text"><span class="row-name">Something needs a decision</span><span class="row-detail">One line that explains it</span></div>
+              <div class="button-row fill"><button class="button outlined">Accept</button><button class="button outlined">Dismiss</button></div>
+            </div>
+            <button class="button primary">Main action</button>
+            <div class="group"><h4 class="heading" style="margin:0">Recent</h4><div class="list">
+              <button class="row"><span class="row-text"><span class="row-name">First item</span><span class="row-detail">Detail of the item</span></span><span class="row-value">24</span></button>
+              <button class="row"><span class="row-text"><span class="row-name">Second item</span><span class="row-detail">Detail of the item</span></span><span class="row-value">108</span></button>
+              <button class="row"><span class="row-text"><span class="row-name">Third item</span><span class="row-detail">Detail of the item</span></span><i class="icon muted">chevron_right</i></button>
+            </div></div>
+          </div>
+          <nav class="navigation-bar">
+            <button aria-current="page"><i class="icon">home</i>Home</button>
+            <button><i class="icon">settings</i>Settings</button>
+          </nav>
+        </div>
+      </div>
+
+      <div>
+        <p class="phone-caption">Example form</p>
+        <div class="phone">
+          <div class="app-bar"><button class="icon-button" aria-label="Close"><i class="icon">close</i></button><h3 class="title">New item</h3></div>
+          <div class="content">
+            <label class="field"><span>Name</span><input value="First item"></label>
+            <div class="chip-field"><span>Kind</span><div class="chips">
+              <button class="chip" aria-pressed="true"><span>One</span></button><button class="chip" aria-pressed="false"><span>Two</span></button><button class="chip" aria-pressed="false"><span>Three</span></button>
+            </div></div>
+          </div>
+          <div class="bottom-action"><button class="button primary">Save</button></div>
+        </div>
+      </div>
+
+      <!-- END OF EXAMPLE SCREENS -->
+    </div>
+  </section>
+
+  <section class="sheet-section">
+    <h2 class="title">Components</h2>
+    <!-- Add a sample for every component the app has of its own. -->
+    <div class="samples">
+      <div class="sample"><h3>Buttons</h3>
+        <button class="button primary">Main action</button>
+        <button class="button primary" disabled>Disabled</button>
+        <button class="button outlined"><i class="icon">add</i>Add item</button>
+        <div class="button-row"><button class="button text">Text button</button><button class="button danger">Delete</button></div>
+      </div>
+      <div class="sample"><h3>Rows</h3>
+        <div class="list">
+          <button class="row"><span class="row-text"><span class="row-name">Opens a screen</span><span class="row-detail">Detail of the item</span></span><i class="icon muted">chevron_right</i></button>
+          <button class="row"><span class="row-text"><span class="row-name">Shows a number</span><span class="row-detail">Detail of the item</span></span><span class="row-value">1,250</span></button>
+        </div>
+      </div>
+      <div class="sample"><h3>Text fields: empty, focused, error</h3>
+        <label class="field"><span>Amount</span><input placeholder="20"></label>
+        <label class="field focused"><span>Name</span><input value="First item"></label>
+        <label class="field error"><span>Name</span><input value=""><span class="field-message">Enter a name</span></label>
+      </div>
+      <div class="sample"><h3>Chips</h3>
+        <div class="chips"><button class="chip" aria-pressed="true"><span>One</span></button><button class="chip" aria-pressed="false"><span>Two</span></button><button class="chip" aria-pressed="false"><span>Three</span></button></div>
+        <h3>A choice that can no longer be changed</h3>
+        <div class="chip-field"><span>Kind</span><div>One</div></div>
+      </div>
+      <div class="sample"><h3>Dialog</h3>
+        <div class="dialog"><h4 class="heading" style="margin:0">Delete item?</h4><p>It is removed from your list.</p><div class="button-row"><button class="button text">Cancel</button><button class="button danger">Delete</button></div></div>
+      </div>
+      <div class="sample"><h3>Empty state</h3>
+        <div class="empty"><h4 class="heading" style="margin:0">No items yet</h4><p class="muted">Add your first item to get started.</p><button class="button outlined"><i class="icon">add</i>New item</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet-section"><h2 class="title">Colours</h2><div class="swatches" data-list="color"></div></section>
+  <section class="sheet-section">
+    <div class="sheet-header"><h2 class="title">Palette</h2><p class="muted">The raw values behind the colours above. Screens and components never use these directly.</p></div>
+    <div class="sample" data-list="palette" style="overflow-x:auto"></div>
+  </section>
+  <section class="sheet-section"><h2 class="title">Type</h2><div data-list="type"></div></section>
+  <section class="sheet-section"><h2 class="title">Spacing, corners and sizes</h2>
+    <div class="samples">
+      <div class="sample"><h3>Spacing</h3><div class="sample" data-list="space"></div></div>
+      <div class="sample"><h3>Corner radius</h3><div class="sample" data-list="radius"></div></div>
+      <div class="sample"><h3>Sizes</h3><div class="sample" data-list="size"></div></div>
+    </div>
+  </section>
+</template>
+
+<script>
+  const themes = JSON.parse(document.getElementById('themes').textContent);
+  const query = new URLSearchParams(location.search);
+  const controls = {
+    theme: document.getElementById('theme'),
+    mode: document.getElementById('mode'),
+    compare: document.getElementById('compare'),
+  };
+
+  function createElement(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+
+  function loadFonts(theme) {
+    for (const family of new Set(Object.values(theme.font))) {
+      const weights = [...new Set(Object.values(theme.type)
+        .filter((style) => theme.font[style.font] === family)
+        .map((style) => style.weight))].sort();
+      const link = createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=' +
+        `${family.replaceAll(' ', '+')}:wght@${weights.join(';')}&display=block`;
+      document.head.append(link);
+    }
+  }
+
+  /** The value a colour token points to, such as "yellow.300" in the palette. */
+  function resolveColor(theme, reference) {
+    const [hue, step] = reference.split('.');
+    return theme.palette[hue][step];
+  }
+
+  function applyTokens(pane, theme, mode) {
+    const set = (name, value) => pane.style.setProperty(name, value);
+    for (const [name, color] of Object.entries(theme.color)) {
+      set(`--color-${name}`, resolveColor(theme, color[mode]));
+    }
+    for (const group of ['space', 'radius', 'size']) {
+      for (const [name, value] of Object.entries(theme[group])) set(`--${group}-${name}`, `${value}px`);
+    }
+    for (const [name, style] of Object.entries(theme.type)) {
+      set(`--type-${name}`,
+        `${style.weight} ${style.size}px/${style.lineHeight}px "${theme.font[style.font]}", sans-serif`);
+    }
+    pane.style.colorScheme = mode;
+  }
+
+  function fillFoundations(pane, theme, mode) {
+    const list = (name) => pane.querySelector(`[data-list="${name}"]`);
+    for (const [name, color] of Object.entries(theme.color)) {
+      const swatch = createElement('div', 'swatch');
+      const sample = createElement('div', 'swatch-color');
+      sample.style.background = resolveColor(theme, color[mode]);
+      const text = createElement('div');
+      text.append(createElement('strong', '', name), createElement('div', '', color[mode]),
+        createElement('div', 'muted', color.use));
+      swatch.append(sample, text);
+      list('color').append(swatch);
+    }
+    for (const [hue, steps] of Object.entries(theme.palette)) {
+      const row = createElement('div', 'palette-row');
+      row.append(createElement('strong', '', hue));
+      for (const [step, value] of Object.entries(steps)) {
+        const entry = createElement('div');
+        const sample = createElement('div', 'swatch-color');
+        sample.style.background = value;
+        entry.append(sample, createElement('div', '', step), createElement('div', 'muted', value));
+        row.append(entry);
+      }
+      list('palette').append(row);
+    }
+    for (const [name, style] of Object.entries(theme.type)) {
+      const row = createElement('div', 'type-sample');
+      const label = createElement('div');
+      label.append(createElement('strong', '', name),
+        createElement('small', '', `${style.size}/${style.lineHeight}, ${style.weight}`));
+      const sample = createElement('div');
+      const text = createElement('div', '', style.font === 'number' ? '1,234.50' : 'The quick brown fox');
+      text.style.font = `var(--type-${name})`;
+      sample.append(text, createElement('small', '', style.use));
+      row.append(label, sample);
+      list('type').append(row);
+    }
+    for (const group of ['space', 'radius', 'size']) {
+      for (const [name, value] of Object.entries(theme[group])) {
+        const row = createElement('div', 'scale');
+        row.append(createElement('strong', '', name), createElement('span', 'muted', value));
+        if (group !== 'size') {
+          const shape = createElement('div', group === 'space' ? 'space-bar' : 'radius-box');
+          if (group === 'space') shape.style.width = `${value}px`;
+          else shape.style.borderRadius = `${value}px`;
+          row.append(shape);
+        }
+        list(group).append(row);
+      }
+    }
+  }
+
+  function createPane(themeId, mode) {
+    const theme = themes[themeId];
+    const pane = createElement('div', 'pane');
+    pane.append(document.getElementById('sheet').content.cloneNode(true));
+    applyTokens(pane, theme, mode);
+    for (const element of pane.querySelectorAll('[data-fill]')) {
+      element.textContent = theme[element.dataset.fill];
+    }
+    pane.querySelector('[data-fill="name"]').textContent = `${theme.name}, ${themeId} ${mode}`;
+    fillFoundations(pane, theme, mode);
+    return pane;
+  }
+
+  function render() {
+    const panes = [createPane(controls.theme.value, controls.mode.value)];
+    if (controls.compare.value) {
+      const [themeId, mode] = controls.compare.value.split(' ');
+      panes.push(createPane(themeId, mode));
+    }
+    document.getElementById('panes').replaceChildren(...panes);
+  }
+
+  for (const [id, theme] of Object.entries(themes)) {
+    loadFonts(theme);
+    controls.theme.add(new Option(`${id}: ${theme.name}`, id));
+    for (const mode of ['dark', 'light']) {
+      controls.compare.add(new Option(`${id} ${mode}`, `${id} ${mode}`));
+    }
+  }
+  controls.theme.value = query.get('theme') ?? Object.keys(themes).at(-1);
+  controls.mode.value = query.get('mode') ?? 'dark';
+  document.documentElement.classList.toggle('capture', query.has('capture'));
+  for (const control of Object.values(controls)) control.addEventListener('change', render);
+
+  document.getElementById('panes').addEventListener('click', (event) => {
+    const chip = event.target.closest('.chip');
+    if (chip) {
+      for (const other of chip.parentElement.children) other.setAttribute('aria-pressed', other === chip);
+    }
+  });
+
+  render();
+
+  // The picture command reads the page height and font status from these attributes.
+  window.addEventListener('load', async () => {
+    const fonts = Object.values(themes[controls.theme.value].font).concat('Material Icons');
+    const loaded = await Promise.all(fonts.map((font) =>
+      document.fonts.load(`16px "${font}"`).then((faces) => faces.length > 0, () => false)));
+    await document.fonts.ready;
+    document.documentElement.dataset.fonts = loaded.every(Boolean) ? 'loaded' : 'missing';
+    document.documentElement.dataset.height = Math.ceil(document.getElementById('panes').getBoundingClientRect().height);
+  });
+</script>
+</body>
+</html>

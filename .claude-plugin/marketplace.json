@@ -1,0 +1,12 @@
+{
+  "name": "stefan-m94",
+  "owner": { "name": "stefan-m94" },
+  "description": "Claude Code plugins by stefan-m94.",
+  "plugins": [
+    {
+      "name": "flutter-design-system",
+      "source": ".",
+      "description": "Set up a design system in a Flutter app, reviewed as a look before it reaches the app."
+    }
+  ]
+}
