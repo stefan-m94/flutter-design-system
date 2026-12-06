@@ -1,6 +1,6 @@
 # Flutter design system
 
-A Claude Code plugin that sets up a design system in a Flutter app.
+A Claude Code skill that sets up a design system in a Flutter app.
 
 1. You choose between a few visual directions for your app.
 2. Claude writes the look as design tokens (named values in a JSON file) and
@@ -13,6 +13,19 @@ Later you can try a v2 next to v1 in the same way.
 
 ## Install
 
+Choose one. Both contain the same skill, so installing both only shows it twice.
+
+| | Plugin | Plain skill |
+| --- | --- | --- |
+| Command | `/flutter-design-system:design-system` | `/flutter-design-system` |
+| Install | Two commands in Claude Code | Copy a folder |
+| Update | One command | Copy the folder again |
+
+If the repository is private, you need access to it and a working `git` login
+for GitHub (`gh auth login`, then `gh auth setup-git`).
+
+### As a plugin
+
 In Claude Code:
 
 ```
@@ -20,26 +33,50 @@ In Claude Code:
 /plugin install flutter-design-system@stefan-m94
 ```
 
-If the repository is private, you need access to it and a working `git` login
-for GitHub (`gh auth login`, then `gh auth setup-git`).
-
-From a local copy, use the path of this folder in the first command.
-
-## Use
-
-Open your Flutter project in Claude Code and ask for a design system, or type:
-
-```
-/flutter-design-system:design-system
-```
-
-You need Flutter with Dart 3 or newer, and Chrome or Edge for the pictures.
-
-## Update
-
-Raise `version` in `.claude-plugin/plugin.json` with every release, or people
-who installed it do not get the change. They update with:
+To update:
 
 ```
 /plugin marketplace update stefan-m94
+/plugin update flutter-design-system@stefan-m94
 ```
+
+### As a plain skill
+
+Download the repository:
+
+```
+git clone https://github.com/stefan-m94/flutter-design-system.git
+cd flutter-design-system
+```
+
+Then copy the skill to your own skills folder. The name of the target folder
+becomes the command.
+
+Windows (PowerShell):
+
+```powershell
+$target = "$HOME\.claude\skills\flutter-design-system"
+New-Item -ItemType Directory -Force $target | Out-Null
+Copy-Item -Recurse -Force skills\design-system\* $target
+```
+
+macOS and Linux:
+
+```sh
+mkdir -p ~/.claude/skills/flutter-design-system
+cp -R skills/design-system/. ~/.claude/skills/flutter-design-system/
+```
+
+To update, run `git pull` and copy it again.
+
+## Use
+
+Open your Flutter project in a new Claude Code session and ask for a design
+system, or type the command from the table above.
+
+You need Flutter with Dart 3 or newer, and Chrome or Edge for the pictures.
+
+## Release a change
+
+Raise `version` in `.claude-plugin/plugin.json` with every release, or people
+who installed the plugin do not get the change.
