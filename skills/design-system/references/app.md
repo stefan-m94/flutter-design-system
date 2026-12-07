@@ -59,17 +59,36 @@ When the app needs something the page does not show, such as a locked field, add
 
 ## 5. Check the real screens
 
-Tests that pass say nothing about the look. Draw the real screens to pictures in dark and light with a temporary widget test, and compare them with the approved page:
+The page is HTML, so the app can still look different. Install the screen check:
 
-- Load the app's fonts and `MaterialIcons` with `FontLoader`. Tests draw boxes instead of letters otherwise.
-- Set `tester.view.physicalSize` to a phone size with `devicePixelRatio` 1.
-- Use `matchesGoldenFile` with a path outside the project and run with `--update-goldens`.
-- Include empty, error, locked and dialog states.
+```
+dart "${CLAUDE_SKILL_DIR}/scripts/install.dart" screens
+```
 
-Delete the test afterwards. Then run analyze, all tests, and a build.
+It copies these files to `test/screens/`:
+
+| File | Role |
+| --- | --- |
+| `screen_catalog.dart` | The screens and their states. The only file to fill in |
+| `draw_screens.dart` | Draws each screen in light, dark and large text, side by side in one picture |
+| `screen_rules_test.dart` | Normal tests: overflow with large text, tap targets, labels and contrast |
+| `screen_stage.dart`, `screen_example.dart` | Shared by the two above |
+
+1. Fill in `screen_catalog.dart`. Start with the screens on the page, and add the states from the checklist in `design/guidelines.md`. Use fixed data and fake repositories, and a fixed date if the screen shows one. Put localizations and providers in `buildAppAround`. Use `prepare` to open a dialog or scroll down.
+2. Run `flutter test test/screens/draw_screens.dart` and open every picture in `build/screens/`. Compare it with the approved page and fix the differences. A screen that overflows is still drawn, and reported as failed.
+3. Run `flutter test`. Fix the screen, not the rule.
+4. Show the user the pictures. They can be dragged into the pull request on GitHub.
+
+This is not a golden test. The pictures are not committed or compared, because text looks slightly different on Windows, macOS and Linux. The rules have no saved pictures, so they can run in CI on any of them.
+
+The rules do not find everything. They miss text cut off with dots, anything below the part of the screen that is shown, and some low contrast, such as text on its own small background. They do not replace trying a screen reader.
+
+Only add golden tests if the user asks for them. Then one kind of machine, usually the CI machine, has to make and compare all the pictures, and the tests are skipped elsewhere.
+
+Then run analyze, all tests, and a build.
 
 ## 6. Docs
 
 - A decision record, if the project keeps them: context, decision, alternatives, consequences, when to revisit.
 - `design/guidelines.md`: fill in the table of shared widgets.
-- `CLAUDE.md` and `AGENTS.md`: the build command, and "read `design/guidelines.md` before any UI work".
+- `CLAUDE.md` and `AGENTS.md`: the build command, the command that draws the screens, and "read `design/guidelines.md` before any UI work".

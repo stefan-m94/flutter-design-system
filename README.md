@@ -8,6 +8,10 @@ A Claude Code skill that sets up a design system in a Flutter app.
    in a pull request, so you review the look before any app code changes.
 3. After you approve it, the Dart theme is generated from the same tokens and
    the screens are restyled.
+4. The real Flutter screens are drawn in light, dark and large text, so you can
+   compare them with the approved look. Normal tests check for overflow, small
+   tap targets, missing labels and low contrast. No pictures are compared, so
+   there are no golden files that differ between Windows and macOS.
 
 Later you can try a v2 next to v1 in the same way.
 

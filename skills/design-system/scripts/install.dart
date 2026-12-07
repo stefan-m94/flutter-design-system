@@ -6,6 +6,7 @@ import 'dart:io';
 ///
 /// `dart install.dart design --theme-folder lib/theme` copies the tokens, the page and the tool.
 /// `dart install.dart app --widgets-folder lib/widgets` copies the theme and the shared widgets.
+/// `dart install.dart screens` copies the files that draw and check the real screens.
 void main(List<String> args) {
   if (!File('pubspec.yaml').existsSync()) {
     _stopWithError('No pubspec.yaml here. Run this from the root of the Flutter project.');
@@ -15,10 +16,13 @@ void main(List<String> args) {
       _installDesign(_normalizeFolder(folder));
     case ['app', '--widgets-folder', final folder]:
       _installApp(_normalizeFolder(folder));
+    case ['screens']:
+      _installScreens();
     default:
       _stopWithError(
         'Usage: dart install.dart design --theme-folder lib/theme\n'
-        '       dart install.dart app --widgets-folder lib/widgets',
+        '       dart install.dart app --widgets-folder lib/widgets\n'
+        '       dart install.dart screens',
       );
   }
 }
@@ -33,25 +37,40 @@ void _installDesign(String themeFolder) {
 }
 
 void _installApp(String widgetsFolder) {
+  final tokenFolder = _readTokenFolder();
+  final replacements = _buildImportReplacements(tokenFolder);
+  _copyFolder('app/theme', _parentOf(tokenFolder), replacements);
+  _copyFolder('app/widgets', widgetsFolder, replacements);
+}
+
+void _installScreens() {
+  _copyFolder('app/screens', 'test/screens', _buildImportReplacements(_readTokenFolder()));
+}
+
+String _readTokenFolder() {
   final config = File('design/config.json');
   if (!config.existsSync()) {
     _stopWithError('design/config.json not found. Install the design part first.');
   }
   final json = jsonDecode(config.readAsStringSync()) as Map<String, dynamic>;
-  final tokenFolder = json['dartTokenFolder'] as String;
+  return json['dartTokenFolder'] as String;
+}
+
+Map<String, String> _buildImportReplacements(String tokenFolder) {
   final pubspec = File('pubspec.yaml').readAsStringSync();
   final package = RegExp(r'^name:\s*(\w+)', multiLine: true).firstMatch(pubspec)![1];
   final hasMaterialPackage = RegExp(r'^  material_ui:', multiLine: true).hasMatch(pubspec);
-  final replacements = {
-    '__TOKENS__': 'package:$package/${tokenFolder.replaceFirst('lib/', '')}',
+  final tokens = 'package:$package/${tokenFolder.replaceFirst('lib/', '')}';
+  return {
+    '__TOKENS__': tokens,
+    '__THEME__': _parentOf(tokens),
     '__MATERIAL__': hasMaterialPackage
         ? 'package:material_ui/material_ui.dart'
         : 'package:flutter/material.dart',
   };
-  final themeFolder = tokenFolder.substring(0, tokenFolder.lastIndexOf('/'));
-  _copyFolder('app/theme', themeFolder, replacements);
-  _copyFolder('app/widgets', widgetsFolder, replacements);
 }
+
+String _parentOf(String path) => path.substring(0, path.lastIndexOf('/'));
 
 void _copyFolder(String template, String target, Map<String, String> replacements) {
   final source = Directory.fromUri(_templates.uri.resolve('$template/'));
