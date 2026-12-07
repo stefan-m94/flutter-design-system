@@ -21,9 +21,6 @@ Choose one. Both contain the same skill, so installing both only shows it twice.
 | Install | Two commands in Claude Code | Copy a folder |
 | Update | One command | Copy the folder again |
 
-If the repository is private, you need access to it and a working `git` login
-for GitHub (`gh auth login`, then `gh auth setup-git`).
-
 ### As a plugin
 
 In Claude Code:
@@ -80,3 +77,7 @@ You need Flutter with Dart 3 or newer, and Chrome or Edge for the pictures.
 
 Raise `version` in `.claude-plugin/plugin.json` with every release, or people
 who installed the plugin do not get the change.
+
+## Licence
+
+[MIT](LICENSE)
