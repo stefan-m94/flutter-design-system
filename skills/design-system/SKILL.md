@@ -1,5 +1,5 @@
 ---
-description: Set up or change a design system in a Flutter app. Design tokens in JSON are the source of truth, an HTML page and pictures show the look for review in a pull request, and Dart theme code is generated from the tokens. Use when the user wants a design system, design tokens, a consistent look, theme or branding for a Flutter app, or wants to try a new look (v2) in a project that has design/themes.
+description: Set up or change a design system in a Flutter app, or extract one from the look and tokens an app already has. Design tokens in JSON are the source of truth, an HTML page and pictures show the look for review in a pull request, and Dart theme code is generated from the tokens. Use when the user wants a design system, design tokens, a consistent look, theme or branding for a Flutter app, wants to extract or document the tokens of an existing app, or wants to try a new look (v2) in a project that has design/themes.
 ---
 
 # Flutter design system
@@ -18,7 +18,8 @@ The look is decided and reviewed on a page first, and built in the app only afte
 
 ## Where to start
 
-- No `design/themes/` in the project: do phases 1 to 3.
+- No `design/themes/`, and the app has no look of its own yet: do phases 1 to 3.
+- No `design/themes/`, but the app has its own tokens, theme or consistent styling: follow [references/existing-app.md](references/existing-app.md) instead of the phases. It keeps the look and the app's own names and classes. If the user did not say whether they want to keep the look or replace it, ask.
 - `design/themes/` exists and the user wants another look: go to "Try a new look".
 - `design/themes/` exists and the user wants a small change: follow `design/README.md` in the project.
 - `design/themes/` exists and the user wants to see or check the real screens: go to step 5 in [references/app.md](references/app.md).

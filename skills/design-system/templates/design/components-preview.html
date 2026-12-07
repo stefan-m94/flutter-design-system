@@ -146,7 +146,7 @@
 <body>
 <div class="toolbar">
   <label>Theme <select id="theme"></select></label>
-  <label>Mode <select id="mode"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+  <label>Mode <select id="mode"></select></label>
   <label>Compare with <select id="compare"><option value="">Nothing</option></select></label>
 </div>
 <main id="panes"></main>
@@ -269,8 +269,16 @@
     return element;
   }
 
+  /** Dark and light, or only the one that the colours have. */
+  const modes = ['dark', 'light'].filter((mode) =>
+    Object.values(themes).some((theme) => Object.values(theme.color).some((color) => mode in color)));
+
+  /** Fonts with their own @font-face on this page, for families that are not on Google Fonts. */
+  const ownFonts = new Set([...document.fonts].map((font) => font.family.replace(/["']/g, '')));
+
   function loadFonts(theme) {
     for (const family of new Set(Object.values(theme.font))) {
+      if (ownFonts.has(family)) continue;
       const weights = [...new Set(Object.values(theme.type)
         .filter((style) => theme.font[style.font] === family)
         .map((style) => style.weight))].sort();
@@ -298,7 +306,8 @@
     }
     for (const [name, style] of Object.entries(theme.type)) {
       set(`--type-${name}`,
-        `${style.weight} ${style.size}px/${style.lineHeight}px "${theme.font[style.font]}", sans-serif`);
+        `${style.weight} ${style.size}px/${style.lineHeight ? `${style.lineHeight}px` : 'normal'} "${theme.font[style.font]}", sans-serif`);
+      set(`--letterSpacing-${name}`, `${style.letterSpacing ?? 0}px`);
     }
     pane.style.colorScheme = mode;
   }
@@ -331,10 +340,11 @@
       const row = createElement('div', 'type-sample');
       const label = createElement('div');
       label.append(createElement('strong', '', name),
-        createElement('small', '', `${style.size}/${style.lineHeight}, ${style.weight}`));
+        createElement('small', '', `${style.size}/${style.lineHeight ?? 'auto'}, ${style.weight}`));
       const sample = createElement('div');
       const text = createElement('div', '', style.font === 'number' ? '1,234.50' : 'The quick brown fox');
       text.style.font = `var(--type-${name})`;
+      text.style.letterSpacing = `var(--letterSpacing-${name})`;
       sample.append(text, createElement('small', '', style.use));
       row.append(label, sample);
       list('type').append(row);
@@ -379,12 +389,13 @@
   for (const [id, theme] of Object.entries(themes)) {
     loadFonts(theme);
     controls.theme.add(new Option(`${id}: ${theme.name}`, id));
-    for (const mode of ['dark', 'light']) {
+    for (const mode of modes) {
       controls.compare.add(new Option(`${id} ${mode}`, `${id} ${mode}`));
     }
   }
+  for (const mode of modes) controls.mode.add(new Option(mode === 'dark' ? 'Dark' : 'Light', mode));
   controls.theme.value = query.get('theme') ?? Object.keys(themes).at(-1);
-  controls.mode.value = query.get('mode') ?? 'dark';
+  controls.mode.value = query.get('mode') ?? modes[0];
   document.documentElement.classList.toggle('capture', query.has('capture'));
   for (const control of Object.values(controls)) control.addEventListener('change', render);
 

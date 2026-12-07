@@ -15,6 +15,15 @@ A Claude Code skill that sets up a design system in a Flutter app.
 
 Later you can try a v2 next to v1 in the same way.
 
+## Apps that already have a look
+
+The skill can also extract the design system from an existing app, whether it
+has its own token classes, only a `ThemeData`, or values spread over its
+widgets. It copies the values exactly and keeps the app's own names. After you
+approve the result, the app's own classes are generated from the tokens, so the
+screens do not have to change. Pictures of the real screens from before and
+after show that the look stayed the same.
+
 ## Install
 
 Choose one. Both contain the same skill, so installing both only shows it twice.
@@ -73,7 +82,8 @@ To update, run `git pull` and copy it again.
 ## Use
 
 Open your Flutter project in a new Claude Code session and ask for a design
-system, or type the command from the table above.
+system, ask to extract the one your app has, or type the command from the table
+above.
 
 You need Flutter with Dart 3 or newer, and Chrome or Edge for the pictures.
 

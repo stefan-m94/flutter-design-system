@@ -12,7 +12,11 @@ Rules the build enforces:
 - All themes have the same tokens, but each can have its own palette.
 - The pairs in `contrast` in `design/config.json` reach their minimum. Text needs 4.5, and icons and the edges of controls need 3.
 
-Write `#RRGGBB`, or `#RRGGBBAA` for see-through colours such as `scrim`.
+Write `#RRGGBB`, or `#RRGGBBAA` for see-through colours such as `scrim`. The contrast of a see-through text colour is measured as it looks on its background.
+
+An app with only one mode leaves `dark` or `light` out of every colour.
+
+`contrastExceptions` in `design/config.json` is only for a look that was taken over from an existing app. In a new look, fix the colour.
 
 ## Colours that need care
 
@@ -22,7 +26,7 @@ Write `#RRGGBB`, or `#RRGGBBAA` for see-through colours such as `scrim`.
 
 ## Adding and removing tokens
 
-- The names in the starter theme are used by the `AppTheme` template and the page. Keep them, and add to them.
+- In a new design system, the names in the starter theme are used by the `AppTheme` template and the page. Keep them, and add to them.
 - Add a colour for a meaning this app has, such as one per category or status. Give it a `use` text, and a line in `contrast` if it is used for text or icons.
 - No tokens per component (`buttonRadius`). They only help when several brands share components.
 - `use` becomes the doc comment in Dart. Write a short phrase without a full stop.
@@ -32,6 +36,7 @@ Write `#RRGGBB`, or `#RRGGBBAA` for see-through colours such as `scrim`.
 - `font.body` is for text and `font.number` for numbers that matter. They can be the same family.
 - Choose families that are on Google Fonts, because the page loads them from there. They also need a licence that allows use in an app.
 - Use few weights. Each one is a font file in the app.
+- `lineHeight` and `letterSpacing` are in pixels and optional. Without them, the font decides the line height and the letter spacing is 0.
 - `label` is the smallest style. Keep it at 14 or above.
 
 ## Sizes

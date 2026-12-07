@@ -14,7 +14,7 @@ import 'design/design_token_code.dart';
 Future<void> main(List<String> args) async {
   try {
     final config = DesignConfig.readFromDisk();
-    final themes = DesignThemes.readFromDisk()..validate(config.contrastRules);
+    final themes = DesignThemes.readFromDisk()..validate(config);
     final tokenCode = DesignTokenCode(themes, config);
     final preview = DesignPreview(themes);
     if (args.contains('--check')) {
