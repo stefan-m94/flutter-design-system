@@ -23,6 +23,7 @@ class DesignPreview {
 
   Future<void> rebuildPageAndPictures() async {
     final html = _embedThemes(_readPage());
+    _verifyVariablesExist(html);
     _page.writeAsStringSync(html);
     _fingerprint.parent.createSync(recursive: true);
     final browser = HeadlessBrowser.findInstalled();
@@ -40,6 +41,7 @@ class DesignPreview {
 
   void verifyUpToDate() {
     final html = _readPage();
+    _verifyVariablesExist(html);
     final isUpToDate =
         _embedThemes(html) == html &&
         _fingerprint.existsSync() &&
@@ -55,12 +57,36 @@ class DesignPreview {
 
   Iterable<(String, String)> get _pictures => [
     for (final id in themes.byId.keys)
-      for (final mode in DesignThemes.modes) (id, mode),
+      for (final mode in themes.modes) (id, mode),
   ];
 
   File _pictureFile(String id, String mode) => File('design/previews/$id-$mode.png');
 
   String _readPage() => _page.readAsStringSync().replaceAll('\r\n', '\n');
+
+  /// A browser ignores a style with an unknown variable, so a renamed token would go unnoticed.
+  void _verifyVariablesExist(String html) {
+    final used = RegExp(
+      r'var\(--((?:color|type|letterSpacing|space|radius|size)-[\w-]+)',
+    ).allMatches(html).map((match) => match[1]!).toSet();
+    // All themes have the same tokens.
+    final theme = themes.byId.values.first;
+    final known = {
+      for (final group in ['color', 'type', 'space', 'radius', 'size'])
+        for (final name in (theme[group] as Map<String, dynamic>).keys) ...[
+          '$group-$name',
+          if (group == 'type') 'letterSpacing-$name',
+        ],
+    };
+    final unknown = used.difference(known);
+    if (unknown.isNotEmpty) {
+      throw DesignException(
+        [
+          for (final name in unknown) '${_page.path} uses --$name, which is not a token.',
+        ].join('\n'),
+      );
+    }
+  }
 
   String _embedThemes(String html) {
     if (!_themesBlock.hasMatch(html)) {

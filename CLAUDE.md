@@ -35,10 +35,12 @@ The skill works in phases with a review in between: choose a direction, build th
 
 `templates/tool/` becomes the project's own build tool. It reads `design/themes/*.json` and `design/config.json`, validates them, then writes the Dart tokens, and after that the page and its pictures. It uses only the Dart SDK, so it adds no dependencies to the user's project.
 
+An app that already has a look follows `references/existing-app.md` instead. There Claude uses the app's own token names and rewrites the `_generate` methods in the project's copy of `design_token_code.dart`, so the generated code has the app's own classes. The rest of the tool therefore must not depend on the starter token names, on both modes existing, or on the generated class names.
+
 Things that are coupled across files:
 
 - **Placeholders.** `install.dart` replaces `__TOKEN_FOLDER__` in `design` and `tool`, and `__TOKENS__`, `__THEME__` and `__MATERIAL__` in `app`. `__MATERIAL__` depends on whether the project uses the separate `material_ui` package. `design_token_code.dart` detects the same thing on its own, so change both.
-- **Token names.** The names in `themes/v1.json` are used by `app_theme.dart`, the shared widgets, the CSS variables in `components-preview.html` (`--color-*`, `--type-*`, `--space-*`) and the contrast rules in `config.json`. A rename has to reach all of them.
+- **Token names.** The names in `themes/v1.json` are used by `app_theme.dart`, the shared widgets, the CSS variables in `components-preview.html` (`--color-*`, `--type-*`, `--space-*`) and the contrast rules in `config.json`. A rename has to reach all of them. The build only catches unknown variables on the page and unknown colours in the contrast rules.
 - **Page and picture tool.** `design_preview.dart` fills the `<script id="themes">` block with a regex and opens the page with `theme`, `mode` and `capture` in the query. `headless_browser.dart` waits for the `data-height` and `data-fonts="loaded"` attributes that the page's script sets.
 - **`--check`.** It compares a fingerprint of the page, not the pictures, so it runs in CI without a browser. The fingerprint is written last, so a failed run keeps failing the check. Line endings matter here: the build writes LF and the installer adds a `.gitattributes` rule.
 - **Screen check.** `draw_screens.dart` and `screen_rules_test.dart` share `screen_catalog.dart`, the only file the user fills in. `draw_screens.dart` deliberately does not end in `_test`, so a normal `flutter test` skips it. These are deliberately not golden tests, because text renders differently per platform.

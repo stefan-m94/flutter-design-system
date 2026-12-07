@@ -5,6 +5,9 @@ import 'design_exception.dart';
 import 'design_themes.dart';
 
 /// The Dart classes with the tokens of the active theme, one file per group of tokens.
+///
+/// The names and the shape of the classes are only decided here. Change the `_generate` methods if
+/// the app has its own style.
 class DesignTokenCode {
   const DesignTokenCode(this.themes, this.config);
 
@@ -76,7 +79,7 @@ class DesignTokenCode {
       code.writeln('    required this.$name,');
     }
     code.writeln('  });');
-    for (final mode in DesignThemes.modes) {
+    for (final mode in themes.modes) {
       code
         ..writeln()
         ..writeln('  static const $mode = AppColors._(');
@@ -134,10 +137,13 @@ class DesignTokenCode {
         ..writeln('  /// ${style['use']}.')
         ..writeln('  static const $name = TextStyle(')
         ..writeln("    fontFamily: '${fonts[style['font']]}',")
-        ..writeln('    fontSize: ${style['size']},')
-        ..writeln('    height: ${style['lineHeight']} / ${style['size']},')
+        ..writeln('    fontSize: ${style['size']},');
+      if (style['lineHeight'] case final lineHeight?) {
+        code.writeln('    height: $lineHeight / ${style['size']},');
+      }
+      code
         ..writeln('    fontWeight: FontWeight.w${style['weight']},')
-        ..writeln('    letterSpacing: 0,')
+        ..writeln('    letterSpacing: ${style['letterSpacing'] ?? 0},')
         ..writeln('    leadingDistribution: TextLeadingDistribution.even,')
         ..writeln('  );');
     }
@@ -163,7 +169,9 @@ class DesignTokenCode {
 
   /// A font that is not in the app would silently show as the phone's own font.
   void _verifyFontsAreBundled(Iterable<String> families) {
-    final pubspec = File('pubspec.yaml').readAsLinesSync().map((line) => line.trim()).toSet();
+    final pubspec = File(
+      'pubspec.yaml',
+    ).readAsLinesSync().map((line) => line.replaceAll(RegExp('[\'"]'), '').trim()).toSet();
     for (final family in families) {
       if (!config.systemFonts.contains(family) && !pubspec.contains('- family: $family')) {
         throw DesignException('The font $family is not in pubspec.yaml. Add its files first.');

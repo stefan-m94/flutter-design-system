@@ -13,6 +13,7 @@ class DesignConfig {
     required this.dartTokenFolder,
     required this.systemFonts,
     required this.contrastRules,
+    required this.contrastExceptions,
   });
 
   factory DesignConfig.readFromDisk() {
@@ -35,6 +36,7 @@ class DesignConfig {
             minimum: (rule['minimum'] as num).toDouble(),
           ),
       ],
+      contrastExceptions: ((json['contrastExceptions'] as List?) ?? []).cast<String>().toSet(),
     );
   }
 
@@ -47,4 +49,8 @@ class DesignConfig {
   final List<String> systemFonts;
 
   final List<ContrastRule> contrastRules;
+
+  /// Low contrast that is allowed for now, such as `v1 light: textMuted on surface`. Meant for a look
+  /// that was taken over from an existing app.
+  final Set<String> contrastExceptions;
 }

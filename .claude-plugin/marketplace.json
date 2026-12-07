@@ -6,7 +6,7 @@
     {
       "name": "flutter-design-system",
       "source": ".",
-      "description": "Set up a design system in a Flutter app, reviewed as a look before it reaches the app."
+      "description": "Set up a design system in a Flutter app or extract it from an existing one, reviewed as a look before it reaches the app."
     }
   ]
 }

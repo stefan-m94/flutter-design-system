@@ -9,5 +9,6 @@
     { "color": "danger", "on": ["background", "surface", "surfaceRaised"], "minimum": 4.5 },
     { "color": "onAccent", "on": ["accent"], "minimum": 4.5 },
     { "color": "borderControl", "on": ["background", "surface"], "minimum": 3 }
-  ]
+  ],
+  "contrastExceptions": []
 }

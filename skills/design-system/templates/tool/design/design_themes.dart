@@ -10,11 +10,9 @@ class DesignThemes {
   const DesignThemes(this.byId);
 
   factory DesignThemes.readFromDisk() {
-    final files = Directory('design/themes')
-        .listSync()
-        .whereType<File>()
-        .where((file) => file.path.endsWith('.json'))
-        .toList();
+    final files = Directory(
+      'design/themes',
+    ).listSync().whereType<File>().where((file) => file.path.endsWith('.json')).toList();
     final byId = {
       for (final file in files)
         file.uri.pathSegments.last.replaceAll('.json', ''):
@@ -27,16 +25,25 @@ class DesignThemes {
     return DesignThemes({for (final id in sortedIds) id: byId[id]!});
   }
 
-  static const modes = ['dark', 'light'];
-
   final Map<String, Map<String, dynamic>> byId;
+
+  /// Dark and light, or only the one that the colours have.
+  List<String> get modes => [
+    for (final mode in ['dark', 'light'])
+      if (byId.values.any(
+        (theme) => (theme['color'] as Map<String, dynamic>).values.any(
+          (color) => (color as Map<String, dynamic>).containsKey(mode),
+        ),
+      ))
+        mode,
+  ];
 
   /// Throws when a theme misses tokens another theme has, has colours outside its palette, or has
   /// colours that are hard to read.
-  void validate(List<ContrastRule> contrastRules) {
+  void validate(DesignConfig config) {
     _throwIfAny([..._findTokenDifferences(), ..._findPaletteProblems()]);
     // Needs every colour to resolve, so it comes second.
-    _throwIfAny(_findContrastProblems(contrastRules).toList());
+    _throwIfAny(_findContrastProblems(config).toList());
   }
 
   static void _throwIfAny(List<String> problems) {
@@ -74,22 +81,35 @@ class DesignThemes {
     }
   }
 
-  Iterable<String> _findContrastProblems(List<ContrastRule> rules) sync* {
+  Iterable<String> _findContrastProblems(DesignConfig config) sync* {
+    final unusedExceptions = {...config.contrastExceptions};
     for (final MapEntry(key: id, value: theme) in byId.entries) {
       for (final mode in modes) {
-        for (final (color: foreground, on: backgrounds, :minimum) in rules) {
+        for (final (color: foreground, on: backgrounds, :minimum) in config.contrastRules) {
           for (final background in backgrounds) {
+            final behind = _readColor(id, theme, background, mode);
             final contrast = _contrastBetween(
-              _readColor(id, theme, foreground, mode),
-              _readColor(id, theme, background, mode),
+              _readColor(id, theme, foreground, mode, behind: behind),
+              behind,
             );
-            if (contrast < minimum) {
-              yield '$id $mode: $foreground on $background has contrast '
-                  '${contrast.toStringAsFixed(2)}, needs $minimum.';
+            if (contrast >= minimum) {
+              continue;
+            }
+            final pair = '$id $mode: $foreground on $background';
+            final problem = '$pair has contrast ${contrast.toStringAsFixed(2)}, needs $minimum.';
+            if (config.contrastExceptions.contains(pair)) {
+              unusedExceptions.remove(pair);
+              stdout.writeln('Allowed for now: $problem');
+            } else {
+              yield problem;
             }
           }
         }
       }
+    }
+    for (final exception in unusedExceptions) {
+      yield 'contrastExceptions in design/config.json has "$exception", which is not a problem. '
+          'Remove it.';
     }
   }
 
@@ -125,27 +145,45 @@ class DesignThemes {
     throw DesignException('$id: palette.$reference must be a colour like #1E2328.');
   }
 
-  /// The red, green and blue of the palette entry a colour token points to.
-  List<int> _readColor(String id, Map<String, dynamic> theme, String name, String mode) {
+  /// The red, green and blue of the palette entry a colour token points to. A see-through colour is
+  /// mixed with the colour [behind] it.
+  List<double> _readColor(
+    String id,
+    Map<String, dynamic> theme,
+    String name,
+    String mode, {
+    List<double>? behind,
+  }) {
     final color = (theme['color'] as Map<String, dynamic>)[name] as Map<String, dynamic>?;
     if (color == null) {
       throw DesignException('design/config.json checks color.$name, which $id does not have.');
     }
     final hex = resolveColor(id, color[mode] as String);
-    if (hex.length != 7) {
-      throw DesignException('$id: color.$name must not be see-through, its contrast is checked.');
+    final [red, green, blue, ...alpha] = [
+      for (var start = 1; start < hex.length; start += 2)
+        int.parse(hex.substring(start, start + 2), radix: 16).toDouble(),
+    ];
+    if (alpha.isEmpty) {
+      return [red, green, blue];
     }
+    if (behind == null) {
+      throw DesignException(
+        '$id: color.$name must not be see-through, contrast is checked on top of it.',
+      );
+    }
+    final opacity = alpha.single / 255;
     return [
-      for (final start in [1, 3, 5]) int.parse(hex.substring(start, start + 2), radix: 16),
+      for (final (index, channel) in [red, green, blue].indexed)
+        channel * opacity + behind[index] * (1 - opacity),
     ];
   }
 
-  static double _contrastBetween(List<int> a, List<int> b) {
+  static double _contrastBetween(List<double> a, List<double> b) {
     final luminances = [_relativeLuminance(a), _relativeLuminance(b)]..sort();
     return (luminances.last + 0.05) / (luminances.first + 0.05);
   }
 
-  static double _relativeLuminance(List<int> color) {
+  static double _relativeLuminance(List<double> color) {
     final [red, green, blue] = [
       for (final channel in color)
         if (channel / 255 <= 0.04045)

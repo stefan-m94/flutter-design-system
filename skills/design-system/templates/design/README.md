@@ -15,6 +15,7 @@ The look of the app is decided here first and built in the app afterwards.
   pull request shows the look.
 - `config.json`: the theme the app uses (`activeTheme`, `null` while the look
   is being reviewed), the folder for the Dart tokens, and the contrast rules.
+  `contrastExceptions` lists low contrast that is allowed for now.
 - `guidelines.md`: the rules for using all of this in a screen.
 
 ## Change a value or a component
